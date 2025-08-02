@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube to Blog Post Generator - Convert Videos to SEO-Ready Articles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom gradient backgrounds */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Glassmorphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Hover animations */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Custom button styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Pulse animation */
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(102, 126, 234, 0.6); }
+        }
+        
+        /* Prose styling */
+        .prose {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: #374151;
+        }
+        .prose h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 2.5rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        .prose h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            color: #1f2937;
+        }
+        .prose h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.75rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: #1f2937;
+        }
+        .prose p {
+            margin-bottom: 1rem;
+        }
+        .prose strong {
+            font-weight: 600;
+        }
+        .prose ul, .prose ol {
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            list-style-position: outside;
+        }
+        .prose ul li {
+            list-style-type: disc;
+            margin-bottom: 0.5rem;
+        }
+        .prose ol li {
+            list-style-type: decimal;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        [contenteditable]:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+        [contenteditable] {
+            min-height: 300px;
+            border: 2px solid #e5e7eb;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            overflow-y: auto;
+            transition: border-color 0.3s ease;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+        }
+        
+        /* Floating elements animation */
+        .float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen">
+
+    <!-- Hero Section -->
+    <div class="gradient-bg">
+        <div class="container mx-auto px-4 py-16 md:py-24">
+            <div class="text-center text-white">
+                <div class="float mb-8">
+                    <svg class="w-20 h-20 mx-auto mb-6 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Turn YouTube Videos Into
+                    <span class="block text-yellow-300">SEO-Ready Blog Posts</span>
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto font-light leading-relaxed">
+                    Stop spending hours transcribing and writing. Our AI instantly converts any YouTube video into a professional, SEO-optimized blog article in seconds.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 text-lg">
+                    <div class="flex items-center bg-white/20 px-4 py-2 rounded-full">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        No sign-up required
+                    </div>
+                    <div class="flex items-center bg-white/20 px-4 py-2 rounded-full">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                        </svg>
+                        Results in 30 seconds
+                    </div>
+                    <div class="flex items-center bg-white/20 px-4 py-2 rounded-full">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                        </svg>
+                        SEO optimized
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pain Points Section -->
+    <div class="container mx-auto px-4 py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 mb-4">Tired of Manual Content Creation?</h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">You're not alone. Content creators waste 5+ hours per blog post doing manual work.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8 mb-16">
+            <div class="text-center p-8 glass-card rounded-2xl hover-lift">
+                <div class="text-red-500 mb-4">
+                    <svg class="w-16 h-16 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-3">Hours of Transcription</h3>
+                <p class="text-gray-600">Manually transcribing videos is time-consuming and error-prone. One 30-minute video takes hours to convert properly.</p>
+            </div>
+            
+            <div class="text-center p-8 glass-card rounded-2xl hover-lift">
+                <div class="text-red-500 mb-4">
+                    <svg class="w-16 h-16 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V5zM7.707 9.293a1 1 0 00-1.414 1.414L7.586 12l-1.293 1.293a1 1 0 101.414 1.414L9 12.414l2.293 2.293a1 1 0 001.414-1.414L11.414 11l1.293-1.293a1 1 0 00-1.414-1.414L10 10.586 8.707 9.293z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-3">Poor SEO Structure</h3>
+                <p class="text-gray-600">Raw transcripts lack proper headings, formatting, and SEO optimization needed for search engine visibility.</p>
+            </div>
+            
+            <div class="text-center p-8 glass-card rounded-2xl hover-lift">
+                <div class="text-red-500 mb-4">
+                    <svg class="w-16 h-16 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-3">Content Consistency Issues</h3>
+                <p class="text-gray-600">Maintaining consistent tone and quality across multiple blog posts becomes nearly impossible with manual processes.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Solution Section -->
+    <div class="bg-white py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold gradient-text mb-4">Here's How We Solve It</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">Our AI-powered tool transforms any YouTube video into a professional blog post with perfect structure, SEO optimization, and your chosen tone.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">1</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Paste YouTube URL</h3>
+                    <p class="text-gray-600">Simply paste any YouTube video URL. Works with any length, any topic, any creator.</p>
+                </div>
+                
+                <div class="text-center p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">2</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Choose Your Tone</h3>
+                    <p class="text-gray-600">Select from professional, casual, informative, or humorous tones to match your brand voice.</p>
+                </div>
+                
+                <div class="text-center p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">3</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Get Perfect Blog Post</h3>
+                    <p class="text-gray-600">Receive a fully formatted, SEO-optimized article with headings, summary, and relevant tags.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Tool Section -->
+    <div class="container mx-auto px-4 py-16">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Try It Now - Completely Free</h2>
+                <p class="text-xl text-gray-600">Transform your first YouTube video into a blog post in under 30 seconds</p>
+            </div>
+            
+            <div class="glass-card p-8 rounded-3xl shadow-2xl hover-lift pulse-glow">
+                <form id="blog-form">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="md:col-span-3">
+                            <label for="youtube-url" class="block text-sm font-semibold text-gray-700 mb-3">YouTube Video URL</label>
+                            <input type="url" id="youtube-url" name="youtube-url" 
+                                   class="w-full px-6 py-4 rounded-xl border-2 border-gray-200 focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 transition-all duration-300 text-lg" 
+                                   placeholder="https://www.youtube.com/watch?v=..." 
+                                   required>
+                        </div>
+                        <div>
+                            <label for="tone" class="block text-sm font-semibold text-gray-700 mb-3">Writing Tone</label>
+                            <select id="tone" name="tone" 
+                                    class="w-full px-6 py-4 rounded-xl border-2 border-gray-200 focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 transition-all duration-300 text-lg">
+                                <option>Professional</option>
+                                <option>Casual</option>
+                                <option>Informative</option>
+                                <option>Humorous</option>
+                                <option>Enthusiastic</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" id="generate-btn" 
+                                class="btn-primary text-white font-bold py-4 px-12 rounded-xl text-lg shadow-lg hover:shadow-xl transition-all duration-300">
+                            <span class="flex items-center justify-center">
+                                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                                </svg>
+                                Generate Blog Post Instantly
+                            </span>
+                        </button>
+                        <p class="text-sm text-gray-500 mt-4">✨ No account required • Free to use • Results in seconds</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loader" class="text-center py-16 hidden">
+        <div class="relative">
+            <div class="w-20 h-20 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-6"></div>
+            <div class="absolute inset-0 w-16 h-16 border-2 border-blue-200 border-t-blue-400 rounded-full animate-spin mx-auto mt-2 ml-2"></div>
+        </div>
+        <h3 class="text-2xl font-semibold text-gray-900 mb-2">🤖 AI is working its magic...</h3>
+        <p class="text-lg text-gray-600 mb-4">Analyzing video content and generating your blog post</p>
+        <div class="flex justify-center items-center space-x-2">
+            <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+            <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="error-message" class="hidden max-w-4xl mx-auto px-4 mt-8">
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-6 rounded-xl shadow-lg" role="alert">
+            <div class="flex items-center mb-2">
+                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <h3 class="text-lg font-semibold">Oops! Something went wrong</h3>
+            </div>
+            <p id="error-text" class="text-base"></p>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="result" class="hidden max-w-6xl mx-auto px-4 mt-12 mb-16">
+        <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-green-500 to-blue-600 p-6">
+                <div class="flex items-center justify-center text-white">
+                    <svg class="w-8 h-8 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                    <h3 class="text-2xl font-bold">🎉 Your Blog Post is Ready!</h3>
+                </div>
+            </div>
+            
+            <div class="p-8 prose max-w-none">
+                <div id="blog-output" contenteditable="true" class="focus:bg-blue-50/30 transition-colors duration-300"></div>
+            </div>
+            
+            <div class="bg-gray-50 px-8 py-6 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center text-sm text-gray-600">
+                    <svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    Content is editable • SEO optimized • Ready to publish
+                </div>
+                <div class="flex gap-3">
+                    <button id="copy-btn" class="bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 transition-all duration-300 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/>
+                            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/>
+                        </svg>
+                        Copy Text
+                    </button>
+                    <button id="download-btn" class="bg-green-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500/20 transition-all duration-300 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                        Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="bg-gradient-to-r from-gray-900 to-gray-800 py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center text-white mb-12">
+                <h2 class="text-4xl font-bold mb-4">Why Content Creators Love This Tool</h2>
+                <p class="text-xl opacity-90 max-w-2xl mx-auto">Join thousands of creators who've saved 100+ hours of manual work</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center text-white">
+                    <div class="text-4xl font-bold text-yellow-400 mb-2">5 hrs</div>
+                    <p class="text-lg">Average time saved per blog post</p>
+                </div>
+                <div class="text-center text-white">
+                    <div class="text-4xl font-bold text-green-400 mb-2">95%</div>
+                    <p class="text-lg">Accuracy in content conversion</p>
+                </div>
+                <div class="text-center text-white">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">3x</div>
+                    <p class="text-lg">Faster content publishing</p>
+                </div>
+                <div class="text-center text-white">
+                    <div class="text-4xl font-bold text-purple-400 mb-2">100%</div>
+                    <p class="text-lg">SEO-ready articles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('blog-form');
+        const generateBtn = document.getElementById('generate-btn');
+        const loader = document.getElementById('loader');
+        const resultDiv = document.getElementById('result');
+        const blogOutput = document.getElementById('blog-output');
+        const errorMessageDiv = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
+
+        // Smooth scroll to form when page loads
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('action') === 'generate') {
+                document.getElementById('blog-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Hide previous results and errors with smooth animation
+            resultDiv.classList.add('hidden');
+            errorMessageDiv.classList.add('hidden');
+            blogOutput.innerHTML = '';
+            blogOutput.textContent = '';
+
+            // Show loader with enhanced animation
+            loader.classList.remove('hidden');
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `
+                <span class="flex items-center justify-center">
+                    <svg class="animate-spin w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.752.956A5.002 5.002 0 005.999 7H9a1 1 0 110 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+                    </svg>
+                    AI is generating...
+                </span>
+            `;
+
+            // Scroll to loader
+            loader.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const formData = new FormData(form);
+            const url = formData.get('youtube-url');
+            const tone = formData.get('tone');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, tone }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log("Raw blog content from API:", data.blog);
+
+                displayResult(data.blog);
+
+            } catch (error) {
+                console.error('Error:', error);
+                errorText.textContent = error.message;
+                errorMessageDiv.classList.remove('hidden');
+                errorMessageDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } finally {
+                // Hide loader and re-enable button
+                loader.classList.add('hidden');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `
+                    <span class="flex items-center justify-center">
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                        </svg>
+                        Generate Blog Post Instantly
+                    </span>
+                `;
+            }
+        });
+
+        // Store original markdown content for download
+        let originalMarkdownContent = '';
+
+        function displayResult(blogContent) {
+            if (!blogContent) {
+                errorText.textContent = "Received empty content from the server. Please try again.";
+                errorMessageDiv.classList.remove('hidden');
+                errorMessageDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Store the original content for download
+            originalMarkdownContent = blogContent;
+
+            let title = '';
+            let summary = '';
+            let tags = [];
+            let blogBodyRaw = '';
+
+            // Enhanced parsing with better error handling and more flexible patterns
+            try {
+                console.log("Full blog content received:", blogContent);
+
+                // Match Title - more flexible pattern
+                const titleMatch = blogContent.match(/\*\*Title:\*\*\s*(.+?)(?=\n|$)/s) || 
+                                  blogContent.match(/Title:\s*(.+?)(?=\n|$)/s) ||
+                                  blogContent.match(/^#\s*(.+?)(?=\n|$)/m);
+                if (titleMatch && titleMatch[1]) {
+                    title = titleMatch[1].trim().replace(/^\*\*|\*\*$/g, '').replace(/^#+\s*/, '');
+                }
+
+                // Match Summary - more flexible pattern
+                const summaryMatch = blogContent.match(/\*\*Summary:\*\*\s*(.+?)(?=\n\*\*|\n#|$)/s) || 
+                                    blogContent.match(/Summary:\s*(.+?)(?=\n\*\*|\n#|$)/s);
+                if (summaryMatch && summaryMatch[1]) {
+                    summary = summaryMatch[1].trim().replace(/^\*\*|\*\*$/g, '');
+                }
+
+                // Extract blog body content - much more robust approach
+                // Try multiple patterns to find the main content
+                let bodyPatterns = [
+                    /\*\*Blog Body:\*\*\s*\n([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/,
+                    /Blog Body:\s*\n([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/,
+                    /\*\*Body:\*\*\s*\n([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/,
+                    /Body:\s*\n([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/,
+                    // Fallback: everything after title/summary until tags
+                    /(?:\*\*Title:\*\*.*?\n)?(?:\*\*Summary:\*\*.*?\n)?([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/
+                ];
+
+                for (let pattern of bodyPatterns) {
+                    const match = blogContent.match(pattern);
+                    if (match && match[1] && match[1].trim().length > 50) { // Ensure substantial content
+                        blogBodyRaw = match[1].trim();
+                        break;
+                    }
+                }
+
+                // If still no content found, use everything after a certain point
+                if (!blogBodyRaw || blogBodyRaw.length < 50) {
+                    // Remove title, summary sections and extract the rest
+                    let cleanContent = blogContent
+                        .replace(/\*\*Title:\*\*.*?\n/g, '')
+                        .replace(/\*\*Summary:\*\*.*?\n/g, '')
+                        .replace(/Title:.*?\n/g, '')
+                        .replace(/Summary:.*?\n/g, '');
+                    
+                    const bodyMatch = cleanContent.match(/([\s\S]*?)(?=\n\*\*Tags?:\*\*|$)/);
+                    if (bodyMatch && bodyMatch[1]) {
+                        blogBodyRaw = bodyMatch[1].trim();
+                    }
+                }
+
+                // Match Tags - more flexible pattern
+                const tagsPatterns = [
+                    /\*\*Tags?:\*\*\s*([\s\S]*?)$/,
+                    /Tags?:\s*([\s\S]*?)$/,
+                    /\*\*Keywords?:\*\*\s*([\s\S]*?)$/,
+                    /Keywords?:\s*([\s\S]*?)$/
+                ];
+
+                for (let pattern of tagsPatterns) {
+                    const match = blogContent.match(pattern);
+                    if (match && match[1]) {
+                        const tagString = match[1].trim();
+                        // Handle both comma-separated and line-separated tags
+                        if (tagString.includes(',')) {
+                            tags = tagString.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
+                        } else {
+                            tags = tagString.split('\n').map(tag => tag.trim().replace(/^[-*]\s*/, '')).filter(tag => tag.length > 0);
+                        }
+                        break;
+                    }
+                }
+
+                console.log("Extracted Title:", title);
+                console.log("Extracted Summary:", summary);
+                console.log("Extracted Blog Body (raw markdown):", blogBodyRaw);
+                console.log("Extracted Tags:", tags);
+
+            } catch (parseError) {
+                console.error('Error parsing blog content:', parseError);
+                // If parsing fails completely, treat entire content as blog body
+                blogBodyRaw = blogContent;
+                console.log("Using entire content as blog body due to parsing error");
+            }
+
+            // Ensure we have substantial content to display
+            if (!blogBodyRaw || blogBodyRaw.trim().length < 20) {
+                console.warn("Blog body is too short, using entire content");
+                blogBodyRaw = blogContent;
+            }
+
+            let htmlOutput = '';
+
+            // Add title if found
+            if (title) {
+                htmlOutput += `<h1 class="text-4xl font-bold text-gray-900 mb-6 leading-tight">${escapeHtml(title)}</h1>`;
+            }
+            
+            // Add summary if found
+            if (summary) {
+                htmlOutput += `<div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-8 rounded-r-lg">
+                    <p class="text-lg text-blue-800 italic leading-relaxed">${escapeHtml(summary)}</p>
+                </div>`;
+            }
+
+            // Convert markdown to HTML with enhanced styling
+            if (blogBodyRaw && blogBodyRaw.trim()) {
+                console.log("Converting markdown to HTML:", blogBodyRaw.substring(0, 200) + "...");
+                
+                // Configure marked with better options
+                marked.setOptions({
+                    breaks: true,
+                    gfm: true,
+                    headerIds: false,
+                    mangle: false
+                });
+
+                try {
+                    const convertedHtml = marked.parse(blogBodyRaw);
+                    console.log("Converted HTML:", convertedHtml.substring(0, 200) + "...");
+                    htmlOutput += convertedHtml;
+                } catch (markdownError) {
+                    console.error('Error converting markdown:', markdownError);
+                    // Fallback: display as preformatted text with basic HTML conversion
+                    htmlOutput += `<div class="whitespace-pre-wrap">${convertBasicMarkdown(blogBodyRaw)}</div>`;
+                }
+            }
+
+            // Add tags if found
+            if (tags.length > 0) {
+                htmlOutput += `
+                    <div class="mt-12 pt-8 border-t border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Tags</h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            console.log("Final HTML output:", htmlOutput);
+            blogOutput.innerHTML = htmlOutput;
+            resultDiv.classList.remove('hidden');
+            
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+
+            // Add success confetti effect
+            createConfetti();
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Fallback function for basic markdown conversion
+        function convertBasicMarkdown(text) {
+            return text
+                .replace(/^### (.*$)/gim, '<h3 class="text-xl font-semibold text-gray-900 mt-6 mb-4">$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-semibold text-gray-900 mt-8 mb-4">$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-6">$1</h1>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
+                .replace(/^\* (.*$)/gim, '<li class="ml-4">$1</li>')
+                .replace(/^- (.*$)/gim, '<li class="ml-4">$1</li>')
+                .replace(/\n\n/g, '</p><p class="mb-4">')
+                .replace(/^(?!<[h|l|p])/gm, '<p class="mb-4">')
+                .replace(/$/g, '</p>');
+        }
+
+        // Copy functionality with enhanced feedback
+        copyBtn.addEventListener('click', async () => {
+            try {
+                const textToCopy = blogOutput.innerText;
+                await navigator.clipboard.writeText(textToCopy);
+                
+                // Visual feedback
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = `
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                    Copied!
+                `;
+                copyBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                copyBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    copyBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                }, 2000);
+                
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy blog post. Please select and copy manually.');
+            }
+        });
+
+        // Download functionality with enhanced filename
+        downloadBtn.addEventListener('click', () => {
+            const textToDownload = blogOutput.innerText;
+            
+            // Generate filename from title or use default
+            let filename = "blog_post.txt";
+            const titleElement = blogOutput.querySelector('h1');
+            if (titleElement) {
+                const title = titleElement.textContent.trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .substring(0, 50);
+                filename = `${title}.txt`;
+            }
+            
+            const blob = new Blob([textToDownload], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Visual feedback
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = `
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                Downloaded!
+            `;
+            
+            setTimeout(() => {
+                downloadBtn.innerHTML = originalText;
+            }, 2000);
+        });
+
+        // Simple confetti effect for success
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    confetti.style.zIndex = '9999';
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.pointerEvents = 'none';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    const animation = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight + 100}px) rotate(720deg)`, opacity: 0 }
+                    ], {
+                        duration: 3000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.11, 0, 0.5, 0)'
+                    });
+                    
+                    animation.onfinish = () => {
+                        confetti.remove();
+                    };
+                }, i * 100);
+            }
+        }
+
+        // Add some interactive elements
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add hover effects to feature cards
+            const featureCards = document.querySelectorAll('.hover-lift');
+            featureCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
